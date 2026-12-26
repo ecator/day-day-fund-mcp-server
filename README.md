@@ -1,6 +1,6 @@
 # Day Day Fund MCP Server
 
-一个通过Playwright模拟登录天天基金获取相关数据的MCP服务。
+一个通过Playwright模拟登录[天天基金](https://1234567.com.cn/)获取相关数据的MCP服务。
 
 目前支持的方法如下：
 
