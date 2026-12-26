@@ -1,0 +1,57 @@
+# AGENTS.md
+
+## 项目背景
+
+`day-day-fund-mcp-server` 是一个运行在 **Cloudflare Workers** 上的 MCP（Model Context Protocol）服务端，用于通过无头浏览器模拟登录天天基金网（`1234567.com.cn`）并查询个人基金数据。
+
+- **核心能力**：提供 `getHold` MCP 工具，登录后依次抓取**个人持仓汇总与明细**、**近 3 个月交易记录**以及**各持仓基金的每日盈亏**，汇总为 Markdown 文本返回。
+- **技术栈**：TypeScript、Cloudflare Workers（`cf` CLI）、Cloudflare Browser Rendering（`@cloudflare/playwright`）、`@modelcontextprotocol/server` + `agents`（默认挂载于 `/mcp` 路径）、`vite-plus`（`vp`，集成构建、格式化、Lint 与 Vitest 测试）。
+- **访问鉴权**：由于 Worker 公网可访问，所有请求均需通过 `MCP_API_KEY` 鉴权（支持 `Authorization: Bearer <key>` 请求头或 URL 查询参数 `?key=<key>`）。
+
+## 目录与关键文件
+
+- `src/index.ts`：Worker 入口、`MCP_API_KEY` 鉴权逻辑及 MCP Server / 工具注册。
+- `src/hold.ts`：基于 `@cloudflare/playwright` 的天天基金登录、数据抓取与 Markdown 格式化实现。
+- `cloudflare.config.ts`：Worker 配置及 `BROWSER` / Secret 绑定声明（本地 `cf dev` 默认调用本机 Chrome）。
+- `vite.config.ts` / `vitest.config.ts`：Vite+ 格式化（使用 Tab 缩进）、Oxlint 规则与测试配置。
+- `test/index.test.ts`：Worker 测试用例。
+
+## 环境变量
+
+本地开发与部署依赖根目录下的 `.dev.vars` 文件（切勿提交至版本控制）：
+
+```ini
+MCP_API_KEY=自定义访问密钥
+DAY_DAY_FUND_USERNAME=天天基金账号
+DAY_DAY_FUND_PASSWORD=天天基金密码
+```
+
+## 常用命令
+
+包管理器使用 `pnpm`（Node.js 版本要求：`^22.19.0 || ^24.11.0 || >=26.0.0`）：
+
+```bash
+# 安装依赖
+pnpm install
+
+# 启动本地开发服务（cf dev）
+pnpm dev
+
+# 构建项目（cf build）
+pnpm build
+
+# 生成 Worker 类型并执行全量检查（格式化 + Lint + 类型检查）
+pnpm check
+
+# 生成 Worker 类型并仅做类型检查
+pnpm typecheck
+
+# 代码格式化（vp fmt，默认 Tab 缩进）
+pnpm format
+
+# 运行单元测试（vp test）
+pnpm test
+
+# 部署到 Cloudflare Workers（自动读取 .dev.vars 同步密钥）
+pnpm deploy
+```
