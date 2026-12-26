@@ -3,6 +3,7 @@ import { env as workerEnv } from "cloudflare:workers";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { z } from "zod";
 import { getDelegates, getHold, getYingkui } from "../src/hold.ts";
+import iconSvg from "../src/icon.svg?raw";
 import worker from "../src/index.ts";
 
 vi.mock("../src/hold.ts", () => ({
@@ -37,6 +38,15 @@ const initializeResponseSchema = z.object({
 			name: z.string(),
 			title: z.string(),
 			version: z.string(),
+			icons: z
+				.array(
+					z.object({
+						src: z.string(),
+						mimeType: z.string().optional(),
+						sizes: z.array(z.string()).optional(),
+					}),
+				)
+				.optional(),
 		}),
 		instructions: z.string(),
 	}),
@@ -189,6 +199,26 @@ describe("day-day-fund-mcp-server Worker", () => {
 		vi.clearAllMocks();
 	});
 
+	describe("favicon fallback", () => {
+		it("returns icon.svg for GET /favicon.svg without authentication", async () => {
+			const response = await fetchWorker(new IncomingRequest("https://example.com/favicon.svg"));
+
+			expect(response.status).toBe(200);
+			expect(response.headers.get("Content-Type")).toBe("image/svg+xml; charset=utf-8");
+			expect(await response.text()).toBe(iconSvg);
+		});
+
+		it("returns headers with empty body for HEAD /favicon.svg without authentication", async () => {
+			const response = await fetchWorker(
+				new IncomingRequest("https://example.com/favicon.svg", { method: "HEAD" }),
+			);
+
+			expect(response.status).toBe(200);
+			expect(response.headers.get("Content-Type")).toBe("image/svg+xml; charset=utf-8");
+			expect(await response.text()).toBe("");
+		});
+	});
+
 	describe("authentication", () => {
 		it("returns 401 when no credentials are provided", async () => {
 			const response = await fetchWorker(new IncomingRequest(MCP_URL));
@@ -293,6 +323,12 @@ describe("day-day-fund-mcp-server Worker", () => {
 			expect(payload.result.serverInfo.name).toBe("day-day-fund-mcp-server");
 			expect(payload.result.serverInfo.title).toBe("天天基金账户查询");
 			expect(payload.result.serverInfo.version).toBe("1.0.0");
+			expect(payload.result.serverInfo.icons).toHaveLength(1);
+			expect(payload.result.serverInfo.icons?.[0]).toMatchObject({
+				mimeType: "image/svg+xml",
+				sizes: ["any"],
+			});
+			expect(payload.result.serverInfo.icons?.[0]?.src).toMatch(/^data:image\/svg\+xml;base64,/);
 			expect(payload.result.instructions).toContain("getHold");
 			expect(payload.result.instructions).toContain("getDelegates");
 			expect(payload.result.instructions).toContain("getYingkui");

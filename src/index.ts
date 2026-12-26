@@ -3,9 +3,9 @@ import { createMcpHandler } from "agents/mcp/server";
 import { getDelegates, getHold, getYingkui } from "./hold";
 import { env } from "cloudflare:workers";
 import { z } from "zod";
-import iconSvg from "./icon.svg?raw";
+import iconSvgBytes from "./icon.svg?raw";
 
-const iconDataUrl = `data:image/svg+xml;base64,${btoa(iconSvg)}`;
+const iconSvgDataUrl = `data:image/svg+xml;base64,${btoa(iconSvgBytes)}`;
 
 function createServer() {
 	const server = new McpServer(
@@ -16,7 +16,7 @@ function createServer() {
 				"查询天天基金（1234567.com.cn）个人账户数据，包括基金持仓汇总与明细、近 3 个月交易记录及各持仓基金每日盈亏。",
 			icons: [
 				{
-					src: iconDataUrl,
+					src: iconSvgDataUrl,
 					mimeType: "image/svg+xml",
 					sizes: ["any"],
 				},
@@ -121,7 +121,9 @@ const handler = createMcpHandler(createServer);
 
 function isAuthorized(request: Request, expectedKey?: string): boolean {
 	// 未配置 MCP_API_KEY 时不允许访问
-	if (!expectedKey) return false;
+	if (!expectedKey) {
+		return false;
+	}
 
 	const bearer = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
 	const queryKey = new URL(request.url).searchParams.get("key");
@@ -131,6 +133,18 @@ function isAuthorized(request: Request, expectedKey?: string): boolean {
 
 export default {
 	fetch(request, env, ctx) {
+		const url = new URL(request.url);
+		if (request.method === "GET" || request.method === "HEAD") {
+			if (url.pathname === "/favicon.svg") {
+				return new Response(request.method === "HEAD" ? null : iconSvgBytes, {
+					headers: {
+						"Content-Type": "image/svg+xml; charset=utf-8",
+						"Cache-Control": "public, max-age=86400",
+					},
+				});
+			}
+		}
+
 		if (!isAuthorized(request, env.MCP_API_KEY)) {
 			return new Response("Unauthorized", {
 				status: 401,
