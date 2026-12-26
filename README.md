@@ -11,7 +11,6 @@
 - `getYingkui`: 获取各基金每日盈亏，支持以下可选参数：
   - `fundCodes`: 基金代码列表（可从 `getHold` 返回结果中获取，持仓较多时建议分批传入以避免超时）；不传时默认查询全部持仓基金。
 
-
 ## 发布
 
 本服务需要发布到Cloudflare的Worker上，需要新建一个`.dev.vars`文件，然后填入下面的值：
@@ -30,7 +29,6 @@ DAY_DAY_FUND_PASSWORD=登陆密码
 https://day-day-fund-mcp-server.xxx.workers.dev/mcp?key=<在.dev.vars中设置的MCP_API_KEY>
 ```
 
-
 # 本地调试
 
 运行下面的命令启动调试客户端：
@@ -44,4 +42,3 @@ npx @modelcontextprotocol/inspector
 ```
 http://localhost:5173/mcp?key=<在.dev.vars中设置的MCP_API_KEY>
 ```
-

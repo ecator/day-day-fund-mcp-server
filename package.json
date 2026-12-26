@@ -11,6 +11,12 @@
 		"test": "vp test",
 		"typecheck": "cf workers types && vp check --no-fmt --no-lint"
 	},
+	"dependencies": {
+		"@cloudflare/playwright": "^1.5.0",
+		"@modelcontextprotocol/server": "^2.6.0",
+		"agents": "^0.38.1",
+		"zod": "^4.6.7"
+	},
 	"devDependencies": {
 		"@cloudflare/oxlint-config": "0.3.0",
 		"@cloudflare/vite-plugin": "^2.0.0",
@@ -23,11 +29,5 @@
 	},
 	"engines": {
 		"node": "^22.19.0 || ^24.11.0 || >=26.0.0"
-	},
-	"dependencies": {
-		"@cloudflare/playwright": "^1.5.0",
-		"@modelcontextprotocol/server": "^2.6.0",
-		"agents": "^0.38.1",
-		"zod": "^4.6.7"
 	}
 }
