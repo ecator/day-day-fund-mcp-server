@@ -4,7 +4,10 @@
 
 `day-day-fund-mcp-server` 是一个运行在 **Cloudflare Workers** 上的 MCP（Model Context Protocol）服务端，用于通过无头浏览器模拟登录天天基金网（`1234567.com.cn`）并查询个人基金数据。
 
-- **核心能力**：提供 `getHold` MCP 工具，登录后依次抓取**个人持仓汇总与明细**、**近 3 个月交易记录**以及**各持仓基金的每日盈亏**，汇总为 Markdown 文本返回。
+- **核心能力**：提供三个只读 MCP 工具，按需登录并分别返回对应的 Markdown 文本（避免单次全量抓取超时）：
+  - `getHold`：获取**个人持仓汇总与明细**（「基金产品」）。
+  - `getDelegates`：获取**基金交易记录**（支持可选参数 `timeType`：`0`=近一周、`1`=近一个月（默认）、`2`=近三个月、`3`=近一年（数据量大易超时，慎用），以及 `fundCode` 按基金代码过滤；每页固定 20 条，内部自动翻页）。
+  - `getYingkui`：获取**基金每日盈亏**（支持可选参数 `fundCodes` 指定基金代码分批查询；不传时默认查询当前全部持仓基金）。
 - **技术栈**：TypeScript、Cloudflare Workers（`cf` CLI）、Cloudflare Browser Rendering（`@cloudflare/playwright`）、`@modelcontextprotocol/server` + `agents`（默认挂载于 `/mcp` 路径）、`vite-plus`（`vp`，集成构建、格式化、Lint 与 Vitest 测试）。
 - **访问鉴权**：由于 Worker 公网可访问，所有请求均需通过 `MCP_API_KEY` 鉴权（支持 `Authorization: Bearer <key>` 请求头或 URL 查询参数 `?key=<key>`）。
 
