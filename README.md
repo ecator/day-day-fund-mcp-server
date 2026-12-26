@@ -29,7 +29,7 @@ DAY_DAY_FUND_PASSWORD=登陆密码
 https://day-day-fund-mcp-server.xxx.workers.dev/mcp?key=<在.dev.vars中设置的MCP_API_KEY>
 ```
 
-# 本地调试
+## 本地调试
 
 运行下面的命令启动调试客户端：
 
