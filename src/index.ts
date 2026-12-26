@@ -4,6 +4,7 @@ import { getHold } from "./hold";
 import { env } from "cloudflare:workers";
 import { z } from "zod";
 import { en } from "zod/locales";
+import iconDataUrl from "./icon.svg?inline";
 
 function createServer() {
 	const server = new McpServer({
@@ -11,7 +12,7 @@ function createServer() {
 		name: "day-day-fund-mcp-server",
 		description: "获取天天基金相关数据",
 		icons: [{
-			src: "",
+			src: iconDataUrl,
 			mimeType: "image/svg+xml"
 		}],
 		version: "1.0.0"
