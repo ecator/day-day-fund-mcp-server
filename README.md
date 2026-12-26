@@ -26,3 +26,17 @@ https://day-day-fund-mcp-server.xxx.workers.dev/mcp?key=<在.dev.vars中设置�
 ```
 
 
+# 本地调试
+
+运行下面的命令启动调试客户端：
+
+```sh
+npx @modelcontextprotocol/inspector
+```
+
+运行`pnpm dev`启动后在inspector客户端添加服务器即可，URL类似下面：
+
+```
+http://localhost:5173/mcp?key=<在.dev.vars中设置的MCP_API_KEY>
+```
+
