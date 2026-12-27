@@ -7,6 +7,21 @@ import iconSvgBytes from "./icon.svg?raw";
 
 const iconSvgDataUrl = `data:image/svg+xml;base64,${btoa(iconSvgBytes)}`;
 
+const indexHtml = `<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>天天基金账户查询 MCP Server</title>
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+	</head>
+	<body>
+		<h1>天天基金账户查询 MCP Server</h1>
+		<p>MCP 端点：<code>/mcp</code></p>
+	</body>
+</html>
+`;
+
 function createServer() {
 	const server = new McpServer(
 		{
@@ -135,6 +150,11 @@ export default {
 	fetch(request, env, ctx) {
 		const url = new URL(request.url);
 		if (request.method === "GET" || request.method === "HEAD") {
+			if (url.pathname === "/" || url.pathname === "/index.html") {
+				return new Response(request.method === "HEAD" ? null : indexHtml, {
+					headers: { "Content-Type": "text/html; charset=utf-8" },
+				});
+			}
 			if (url.pathname === "/favicon.svg") {
 				return new Response(request.method === "HEAD" ? null : iconSvgBytes, {
 					headers: {
